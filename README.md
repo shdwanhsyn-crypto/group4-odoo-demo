@@ -1,191 +1,129 @@
-# Odoo 19 Usage Guide: Apps and Tools
+# How Odoo 19 Ran a Sweets & Halawa Manufacturer
 
-A practical guide to using Odoo 19 (online) and its built-in tools. It explains what each app does, how the apps connect, and the steps to run the main workflows. It is about Odoo itself, not about any company.
+A fictional company, built in Odoo 19 (online) for study and discussion, and a tour of every Odoo tool we used and what it did for the business. Everything here is fictional. No real company data, no credentials.
 
-**ملحوظة:** ده دليل لاستعمال أودو 19 وأدواته (التطبيقات والـ tools اللي جواه) وازاي بيتربطوا ببعض. مفيش بيانات شركة هنا.
+**ملحوظة:** دي شركة تجريبية لصناعة الحلويات والحلاوة والطحينة، اشتغلت بالكامل على أودو 19. الملف ده بيشرح كل أداة في أودو استخدمناها وإزاي ساعدت الشركة. كل الأسماء والأرقام وهمية.
 
-## 1. How Odoo is organised
+## The company in one minute
 
-- **Apps** are the modules you install from the Apps menu (Accounting, Inventory, Sales, and so on). Install only what you need.
-- **Company:** one database can hold one or more companies. Settings, taxes and the chart of accounts belong to the company.
-- **Contacts** are shared by every app. A customer, a vendor and an employee's partner record all live in Contacts.
-- **Products** are shared too. A product's type (goods, service, combo) and its tracking decide how Inventory, Sales, Purchase and Manufacturing treat it.
-- **Settings > Technical** (developer mode) exposes models, automated actions, scheduled actions and access rights. Turn on developer mode from Settings.
-- **Analytic accounts** tag journal items with a cost center (branch, project, department) so you can see profit per tag.
+A maker of Eastern, Western and Italian sweets and halawa/tahini, selling through its own branches and exporting halawa.
 
-## 2. The apps: what Odoo does in each and how to use it
+| Part | Count |
+|---|---|
+| Factories | 3 |
+| Central warehouses | 4 |
+| Retail branches (each with its own POS) | 11 |
+| Head office | 1 |
+| Period simulated | Jan 1 to Nov 26, 2026 |
 
-### Accounting
-**What Odoo does here:** Every sale, purchase, stock move, POS session and payslip lands here automatically, so books, assets and profit per cost center come from one place.
+Branches: Nasr City, Maadi, Haram, Heliopolis, Zamalek, Smouha, Sidi Gaber, Tanta, Mansoura, Zagazig, Assiut.
 
-**How to use it:**
-- Pick a **fiscal localization** package so you get a chart of accounts and taxes. Edit or add accounts under Configuration > Chart of Accounts.
-- **Customer invoices:** Customers > Invoices > New. Add lines, taxes and a payment term, then Confirm. Register payment from the invoice.
-- **Vendor bills:** Vendors > Bills. The same flow, in the other direction.
-- **Journals:** one per cash box, bank, sales, purchases and miscellaneous entries. Create one per safe or bank account.
-- **Bank reconciliation:** import or enter statement lines, then match them to invoices and bills.
-- **Fixed assets:** create an asset model (account, method, duration), then put an asset account on a vendor bill line. The bill creates the asset and Odoo posts depreciation on schedule.
-- **Reports:** Reporting > Balance Sheet, Profit and Loss, Trial Balance, General Ledger, Aged Receivable and Payable. Add an analytic filter for per-cost-center views.
-- **Closing:** set a lock date so old periods cannot change.
+The challenge: 11 shops selling all day, 3 factories turning raw materials into products, 4 warehouses moving stock, hundreds of fixed assets, staff in every site, and one set of books that must add up. Doing that with separate spreadsheets means re-typing the same numbers many times. Odoo's answer is one database where each app feeds the others.
 
-### Inventory
-**What Odoo does here:** Gives live stock per location, automatic replenishment between warehouses, and a loss entry for scrap, so quantities and stock value stay correct without manual journals.
+Only free Odoo apps were used: Accounting, Inventory, Manufacturing, Purchase, Sales, Point of Sale, CRM, Employees, Payroll, Attendances, Fleet, Quality, Barcode, Documents, Contacts, Calendar, Knowledge.
 
-**How to use it:**
-- **Warehouses and locations:** each warehouse has a stock location tree. Add child locations for shelves, packaging or scrap.
-- **Operation types:** receipts, deliveries, internal transfers. Each has a sequence and default locations.
-- **Receipts:** usually created from a Purchase order. Validate to bring stock in.
-- **Internal transfers:** move stock between locations or warehouses. Use **replenishment rules** (reordering rules) to create them automatically from a min and max.
-- **Routes:** buy, manufacture, resupply from another warehouse, dropship.
-- **Tracking:** by lots or serial numbers. Expiration dates come with lot tracking.
-- **Scrap:** Inventory > Operations > Scrap for damaged or expired goods. It posts a stock loss.
-- **Inventory adjustments:** count and apply to correct on-hand quantity.
-- **Valuation:** automatic (real time) or periodic. It is set on the product category.
-- **Landed costs:** add freight and duties to receipts so product cost includes them.
+## How the apps fed each other
 
-### Purchase
-**What Odoo does here:** Turns buying into one tracked flow from quote to receipt to bill, with vendor prices and lead times remembered.
-
-**How to use it:**
-- Flow: Request for Quotation > Confirm > Receipt > Vendor Bill.
-- **Vendor pricelists** on the product give price, minimum quantity and lead time per vendor.
-- **Bill control:** bill on ordered or on received quantities.
-- **Blanket orders** and **RFQ comparison** help when you buy repeatedly.
-
-### Sales
-**What Odoo does here:** Handles quotes, pricing, deliveries and invoices for wholesale and export, including foreign currency, with sales teams for reporting.
-
-**How to use it:**
-- Flow: Quotation > Confirm > Delivery > Invoice.
-- **Pricelists** for price per customer group, currency or quantity.
-- **Sales teams** and **salespeople** for targets and reporting.
-- **Quotation templates** and e-signature for standard offers.
-- **Invoicing policy** on the product: invoice on ordered or delivered quantities.
-- **Multi-currency:** enable currencies, set rates, and invoices in foreign currency are converted automatically.
-
-### Point of Sale (POS)
-**What Odoo does here:** Runs the counters: fast selling with cash and card, per-shift sessions, automatic stock deduction and one closing entry per session instead of thousands of manual entries.
-
-**How to use it:**
-- **Configuration:** one POS config per shop. Choose payment methods (cash, card, customer account) and the journal behind each.
-- **Sessions:** open a session, sell, close it. Closing posts the sales, the cash and the cash difference to accounting. Cash over/short goes to a configured account.
-- **Extras and combos:** products can have attributes, or be kits whose components are deducted from stock.
-- **Shifts:** open and close sessions per shift. Each session has its own cash count.
-- **Stock:** each POS config uses an operation type, so sales deduct from that warehouse.
-- **Reporting:** Reporting > Orders, and the session list for counts.
-
-### Manufacturing (MRP)
-**What Odoo does here:** Turns recipes (BoMs) into production orders that consume raw materials and packaging and produce finished goods, with the cost of each product calculated.
-
-**How to use it:**
-- **Bill of Materials (BoM):** the component list for a product, with quantities. A BoM can be a *manufacture* type or a *kit*.
-- **Multi-level BoM:** a component can have its own BoM (semi-finished goods).
-- **Work centers and routings:** define operations, time and capacity.
-- **Manufacturing orders:** confirm, produce, mark done. Components are consumed and finished goods are received.
-- **Work orders** track each operation on the shop floor.
-- **Scrap** from an MO and **by-products** are supported.
-- **Cost:** component cost plus work-center cost, shown on the product's cost analysis.
-
-### CRM
-**What Odoo does here:** Keeps leads and opportunities in one pipeline and turns a won deal into a quotation.
-
-**How to use it:**
-- Pipeline of **leads** and **opportunities** by stage. Drag cards across stages.
-- Convert leads, set expected revenue and probability, schedule **activities**.
-- Create a quotation straight from an opportunity.
-- **Sales teams** and assignment rules route leads automatically.
-
-### Employees, Attendances and Payroll
-**What Odoo does here:** Keeps staff records, tracks hours, and computes payslips in batches that post to accounting.
-
-**How to use it:**
-- **Employees:** one record per person with job, department, manager, work schedule and private data.
-- **Departments** build the org chart and the approval chain.
-- **Attendances:** check in and check out by kiosk, badge or the app. Hours feed payroll and overtime.
-- **Payroll:** contracts hold the wage and structure. Salary rules compute payslips. Generate payslips in batches per period, then post to accounting.
-
-### Fleet
-**What Odoo does here:** Tracks vehicles, drivers, services and running costs in one list.
-
-**How to use it:**
-Track vehicles, drivers, contracts, services, fuel and odometer logs. Costs are reported per vehicle.
-
-### Quality
-**What Odoo does here:** Adds pass or fail checks at receipts and production so bad goods are caught early.
-
-**How to use it:**
-Define quality control points on operation types (for example on receipts or manufacturing). Pass or fail checks block or flag the transfer.
-
-### Barcode
-**What Odoo does here:** Speeds up receiving, transfers and counting with scanning.
-
-**How to use it:**
-Scan products, lots and locations to run receipts, transfers and counts faster. Set barcodes on products and locations.
-
-### Documents and Knowledge
-**What Odoo does here:** Keeps files and written procedures in one searchable place.
-
-**How to use it:**
-- **Documents:** a shared file space with tags, folders and actions (for example "create a bill from this file").
-- **Knowledge:** an internal wiki of articles with a page tree, templates and embedded views.
-
-### Calendar and Contacts
-**What Odoo does here:** One shared partner list and shared meetings across every app.
-
-**How to use it:**
-Calendar shares meetings with attendees and links to opportunities. Contacts holds partners, tags and addresses.
-
-## 3. How the apps connect
-
-| From | To | What flows |
+| Event | Where it starts | What Odoo does automatically |
 |---|---|---|
-| Sales | Inventory | Confirmed order creates a delivery |
-| Sales | Accounting | Delivered or ordered quantities create the invoice |
-| Purchase | Inventory | Confirmed order creates a receipt |
-| Purchase | Accounting | Vendor bill, matched to the order |
-| Inventory | Accounting | Automatic valuation entries and scrap loss |
-| Manufacturing | Inventory | Consumes components, receives finished goods |
-| POS | Inventory | Each sale deducts stock |
-| POS | Accounting | Session closing posts sales, payments and cash difference |
-| Payroll | Accounting | Payslip batches post salary entries |
-| Attendances | Payroll | Worked hours and overtime |
-| CRM | Sales | Opportunity becomes a quotation |
+| Customer buys at a branch | Point of Sale | Deducts stock, books the sale and VAT, tags it to the branch |
+| Raw materials arrive | Purchase, Inventory | Receipt raises stock, vendor bill hits Accounting |
+| Factory makes a product | Manufacturing | Consumes ingredients and packaging, adds finished goods |
+| Equipment is bought | Purchase, Accounting | The vendor bill creates the asset and monthly depreciation |
+| Month ends | Payroll, Accounting | Payslips and depreciation post to the books |
 
-## 4. Useful tools across Odoo
+## Accounting: one set of books, profit per branch
 
-- **Filters, group by and custom group by** on every list. Save them as **favorites**.
-- **Pivot, graph and list views** on reports for quick analysis.
-- **Import and export:** upload CSV or XLSX from the list's Actions menu. Use the template and the external ID column to update existing records.
-- **Activities and the chatter** schedule to-dos and keep a log on every record.
-- **Automated actions** (Settings > Technical) run on create, update or a time condition.
-- **Scheduled actions (cron)** run jobs on a timer.
-- **Studio** (paid) edits views and adds fields without code. Not required for any workflow above.
-- **Access rights and groups:** give each user only the app roles they need. Use record rules for per-branch or per-company limits.
-- **Reporting dashboards:** each app has a Reporting menu. Spreadsheet dashboards and the Dashboards app combine KPIs.
-- **Email templates and aliases** for automatic mail and incoming-mail routing.
-- **External API:** XML-RPC and JSON-RPC let scripts read and write any model. Use it for bulk loading, with an API key from your user preferences.
+**What Odoo did.** Every other app posts here, so the books were never typed twice. Analytic accounts (one per branch B01 to B11, head office, warehouses C01 to C04, factories F01 to F03) tag each line with where it happened.
 
-## 5. Typical setup order for a new database
+**The result.** One report gave the whole company, and the same report split by branch. Over Jan 1 to Nov 26, 2026:
 
-1. Create the database and install **Accounting** with the right fiscal localization.
-2. Set company data, currencies and taxes.
-3. Install **Inventory, Purchase, Sales** and set warehouses and locations.
-4. Create product categories, then products and vendor prices.
-5. Add **Manufacturing** if you make things. Create BoMs and work centers.
-6. Add **POS** if you sell at counters. Create journals for safes, then POS configs.
-7. Create analytic accounts if you need profit per branch or project.
-8. Add **Employees, Attendances, Payroll**.
-9. Load opening balances, then test one full cycle per flow before real use.
+| Item | EGP |
+|---|---|
+| Income (all channels) | about 50.5 million |
+| Expenses | about 34.8 million (of which depreciation 14.8 million) |
+| Profit | about 15.7 million |
+| Bank balance | about 36.8 million |
 
-## 6. Common mistakes to avoid
+Each branch earned about 2.8 million revenue (before tax) and 1.3 to 1.4 million profit (45 to 49% margin), so management could compare branches on one screen instead of collecting 11 reports.
 
-- Changing the valuation method after stock exists without checking the effect.
-- Posting inventory by hand when automatic valuation is on. It double counts.
-- Closing POS sessions late, which delays accounting.
-- Giving users admin rights when a role would do.
-- Deleting records instead of archiving them. Archive keeps history.
-- Skipping a lock date, so old periods change after reports go out.
+![Branch profit](images/1-branch-profit.png)
 
-## 7. Where to learn more
+**Fixed assets.** Every asset was entered through a vendor bill, which created the asset automatically. 453 assets depreciate monthly (about 1.37 million EGP per month) without anyone posting a depreciation entry by hand. Asset classes follow their lives: buildings 30 years, decor 10, shelves and displays 8, AC 7, refrigeration 5.
 
-Official documentation: https://www.odoo.com/documentation/19.0/
+![Assets list](images/2-assets-list.png)
+
+## Point of Sale: eleven counters, one ledger
+
+**What Odoo did.** Each branch has its own POS with cash (tied to the branch safe) and card payments, morning and night shifts, and one cash customer per branch.
+
+**The result.** About 145,000 orders and 3,630 closed sessions flowed in with an average order of about 216 EGP including 14% VAT. A closed session creates one accounting entry instead of hundreds, and stock leaves the branch as it sells. Cash differences per session stayed within 100 EGP, so a cashier's shortage shows up the same day.
+
+**Extras as products.** Honey (regular or extra), nuts and cream are kit products with a bill of materials, so a cashier taps them like any item and Odoo deducts the real honey, almonds or cream from branch stock. Each branch also has a reheating oven and a hot display cabinet in its asset list.
+
+## Inventory: stock that stays true across 18 sites
+
+**What Odoo did.** Each branch has a warehouse with a display-shelves location, plus 4 central warehouses and 3 factory warehouses. Branches are replenished from the regional warehouses, with transfer documents between them.
+
+**The result.** Live quantities per location, a scrap flow that books damaged or expired sweets to a stock-loss account (so losses are visible, not hidden), and closing inventory of about 16 million EGP at Nov 30 (raw 5.9, packaging 1.7, work in progress 0.4, finished goods 8.2).
+
+## Manufacturing: recipes that cost themselves
+
+**What Odoo did.** Bills of materials turn raw materials and packaging into semi-finished items (fillings, syrups, doughs) and finished goods (halawa and tahini, Italian, Eastern and Western sweets). Work centers per factory and work orders track the steps.
+
+**The result.** Production orders consume ingredients and packaging automatically and give each product a computed cost. Landed costs on imported raw materials are added to that cost, so margins reflect what the product really cost.
+
+## Purchase: from vendor quote to bill
+
+**What Odoo did.** Raw materials, packaging and equipment are bought from fictional suppliers in one flow: order, receipt, bill.
+
+**The result.** Receipts raise stock and bills reach Accounting from the same document, so purchasing, the warehouse and finance see one version of every order. Equipment purchases feed the asset register directly.
+
+## Sales and CRM: four teams, clear roles
+
+**What Odoo did.** Four sales teams split the work: Foreign trade and contracts (import and export), Wholesale, Branches (POS only), and Invoicing and collection. CRM keeps leads for outside sales in one pipeline.
+
+**The result.** Export invoices go out in SAR, EUR and USD from the same system, wholesale and export invoices come from head office, and branch sales come only from POS. Each team's numbers are reported separately.
+
+![Sales teams](images/3-sales-teams.png)
+
+الفرق الأربعة: التجارة الخارجية والعقود، الجملة، الفروع (نقاط البيع فقط)، الفواتير والتحصيل.
+
+## Employees, Attendances and Payroll
+
+**What Odoo did.** Staff records, attendance and payroll sit in one place, with managers per department, branch and region.
+
+**The result.** About 250 payslips were computed in batches and posted to Accounting, so salary cost lands on the right branch or factory without re-keying.
+
+## Fleet
+
+**What Odoo did.** 15 vehicles, including 6 refrigerated trucks, are tracked with drivers and costs, and linked to their assets.
+
+**The result.** Delivery vehicles that move stock between warehouses and branches are costed like any other asset instead of living in a separate list.
+
+## Quality, Barcode, Documents, Knowledge, Calendar and Contacts
+
+- **Quality:** pass or fail checks at receipts and production, so bad batches are caught before they reach a shelf.
+- **Barcode:** fast receiving and transfers by scan instead of typing.
+- **Documents and Knowledge:** contracts, invoices and procedures stored next to the records they belong to.
+- **Calendar and Contacts:** one contact list shared by customers, suppliers and staff, and shared meetings.
+
+## What the demo teaches
+
+1. Enter data once, at the place it happens. The rest follows.
+2. Analytic accounts turn one ledger into a profit report per branch or factory.
+3. POS sessions, asset depreciation and payroll are bulk work that Odoo does by itself.
+4. Keep apps you do not need uninstalled. Rental, Planning, Surveys, Repairs and Approvals were removed to keep the system simple.
+
+## Assumptions and caveats
+
+- **Cost of sales at branches is 25% of sales.** It is a modelling choice, not a measurement. Stock is valued periodically, so POS sales do not book cost of goods by themselves. One monthly entry per branch (25% of its sales) was added, and the same amount was taken out of head-office raw purchases so costs are not counted twice.
+- Opening inventory is zero because the company starts on Jan 1 with only capital (a 60 million EGP capital increase on Jan 2 funds the assets).
+- Stock was topped up by inventory adjustments, not by factory transfers, so there is no transfer trail for what branches sold.
+- Card payments from POS sit as pending bank receipts. No bank settlement entry was booked.
+- Branch profit figures were computed from the journal data by analytic account. The image is a table of those figures, not an Odoo screen.
+- The "how Odoo helped" wording describes what each tool does with this data. It is not a measured before-and-after study.
+
+## Official documentation
+
+https://www.odoo.com/documentation/19.0/
